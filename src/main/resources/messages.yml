@@ -100,6 +100,7 @@ errorTeamAlreadySelected: "&cYou are already on that team."
 # Combat log
 killedBy: "&cYou have been killed by &6%player%&c."
 kill: "&aYou have killed &6%player%&a."
+burnedDeath: "&cYou burned to death!"
 
 
 # --- End of Game Summary & Rewards ---

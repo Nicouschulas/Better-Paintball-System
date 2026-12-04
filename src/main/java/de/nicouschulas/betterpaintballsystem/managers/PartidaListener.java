@@ -394,10 +394,23 @@ public class PartidaListener implements Listener {
 	@EventHandler
 	public void alDañar(EntityDamageEvent event) {
 		Entity entidad = event.getEntity();
-		if(entidad instanceof Player) {
-			Partida partida = plugin.getPartidaJugador(entidad.getName());
+		if(entidad instanceof Player jugador) {
+			Partida partida = plugin.getPartidaJugador(jugador.getName());
 			if(partida != null) {
 				event.setCancelled(true);
+				if(partida.estaIniciada()) {
+					FileConfiguration config = plugin.getConfig();
+					boolean dieOnFire = config.getBoolean("die_on_fire", true);
+					if(dieOnFire) {
+						DamageCause cause = event.getCause();
+						if(cause == DamageCause.LAVA || cause == DamageCause.FIRE || cause == DamageCause.FIRE_TICK || cause == DamageCause.HOT_FLOOR || cause == DamageCause.CAMPFIRE) {
+							JugadorPaintball jp = partida.getJugador(jugador.getName());
+							if(jp != null) {
+								PartidaManager.muerePorFuego(partida, jp, plugin);
+							}
+						}
+					}
+				}
 			}
 		}
 	}

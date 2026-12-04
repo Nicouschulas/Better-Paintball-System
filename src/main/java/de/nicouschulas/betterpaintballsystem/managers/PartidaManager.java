@@ -960,6 +960,65 @@ public class PartidaManager {
 		Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> jugadorDanado.setAsesinadoRecientemente(false), invulnerability * 20L);
 	}
 
+	public static void muerePorFuego(Partida partida, final JugadorPaintball jugadorDanado, BetterPaintballSystem plugin) {
+		if (jugadorDanado.haSidoAsesinadoRecientemente()) {
+			return;
+		}
+		String selectedHatDanado = jugadorDanado.getSelectedHat();
+		if (selectedHatDanado.equals("guardian_hat") && jugadorDanado.isEfectoHatActivado()) {
+			return;
+		}
+
+		Equipo equipoDanado = partida.getEquipoJugador(jugadorDanado.getJugador().getName());
+
+		FileConfiguration messages = plugin.getMessages();
+		FileConfiguration config = plugin.getConfig();
+		jugadorDanado.aumentarMuertes();
+		jugadorDanado.setDeathLocation(jugadorDanado.getJugador().getLocation().clone());
+		String burnedMsg = messages.getString("burnedDeath", "&cYou burned to death!");
+		jugadorDanado.getJugador().sendMessage(ChatColor.translateAlternateColorCodes('&', burnedMsg));
+
+		String soundKilledBy = config.getString("killedBySound", "block.note_block.pling;10;0.1");
+		String[] separados = soundKilledBy.split(";");
+		if (separados.length >= 3) {
+			try {
+				Sound sound = ValueOfPatch.valueOf(separados[0]);
+				jugadorDanado.getJugador().playSound(jugadorDanado.getJugador().getLocation(), sound, Float.parseFloat(separados[1]), Float.parseFloat(separados[2]));
+			} catch (Exception ex) {
+				Bukkit.getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&', BetterPaintballSystem.prefix + "&7Sound Name: &c" + separados[0] + " &7is not valid."));
+			}
+		}
+		jugadorDanado.setAsesinadoRecientemente(true);
+		jugadorDanado.setLastKilledBy(null);
+		if (equipoDanado != null) {
+			equipoDanado.disminuirVidas(1);
+		}
+
+		Player player = jugadorDanado.getJugador();
+		player.setFireTicks(0);
+
+		if (equipoDanado != null && equipoDanado.getSpawn() != null) {
+			player.teleport(equipoDanado.getSpawn());
+		}
+
+		if (selectedHatDanado.equals("chicken_hat")) {
+			player.getInventory().removeItem(new ItemStack(Material.EGG));
+		} else {
+			player.getInventory().removeItem(new ItemStack(Material.SNOWBALL));
+		}
+
+		PartidaManager.setBolasDeNieve(jugadorDanado, config);
+
+		if (equipoDanado != null && equipoDanado.getVidas() <= 0) {
+			//end game
+			PartidaManager.iniciarFaseFinalizacion(partida, plugin);
+			return;
+		}
+
+		int invulnerability = Integer.parseInt(config.getString("respawn_invulnerability", "0"));
+		Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> jugadorDanado.setAsesinadoRecientemente(false), invulnerability * 20L);
+	}
+
 	public static Partida getPartidaDisponible(BetterPaintballSystem plugin) {
 		ArrayList<Partida> partidas = plugin.getPartidas();
 		ArrayList<Partida> disponibles = new ArrayList<>();

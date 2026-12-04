@@ -40,6 +40,9 @@ initial_snowballs: 64
 # Whether a player must have an empty inventory to join a game
 empty_inventory_to_join: false
 
+# Whether players should die (paintball death) when touching lava or burning
+die_on_fire: true
+
 
 # --- economy & rewards configuration ---
 
