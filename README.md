@@ -159,13 +159,10 @@ ArrayList<Perk> perks = PaintballAPI.getPerks(Player player)
 
 
 ## **📆 Planned features:**
-- reoptimise files
 - refactor everything to english
 - consistent prefix (ingame and error handlling)
 - fix deprecations / modernize codes
 - make paper plugin
-- optmise version support
-- drop old versions and unused stuff
 - drop TokenManager support
 - add bstats
 - more permissions
